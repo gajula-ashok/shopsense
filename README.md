@@ -207,6 +207,46 @@ ShopSense/
 
 ---
 
+## Milestone 2 – Inventory Intelligence, Customer Analytics & Recommendations
+
+Milestone 2 extends ShopSense with machine learning pipelines and advanced inventory operations backed by PostgreSQL:
+- **Inventory & Warehouse Management:** Stock movements ledger (`GET/POST /api/inventory/movements`), inventory turnover (`COGS / Avg Inventory`), low-stock alerts (`GREEN`/`YELLOW`/`RED`), replenishment recommendations, warehouse capacity tracking, and hierarchical category trees (`/api/categories/tree`).
+- **Demand Forecasting (`app/inventory/inventory_forecasting.py`):** Monthly aggregation with lag features (`lag_1`, `lag_2`, `lag_3`), 3-month/6-month rolling averages, seasonal features, chronological train/test split, and Random Forest vs. Gradient Boosting selection (**81.28% accuracy**, target ≥ 80%).
+- **Customer Segmentation (`app/customer/segmentation.py`):** RFM & AOV feature engineering with `StandardScaler`, K-Means clustering, and dynamic Silhouette analysis (`k=4`, Silhouette **0.4428**).
+- **Product Recommendation Engine (`app/recommendation/recommendation.py`):** User-based collaborative filtering with cosine similarity (`k_neighbors=25`), cold-start fallback, and held-out **Precision@5 = 77.33%** (target ≥ 75%).
+
+---
+
+## Milestone 3 – Advanced Analytics, MLflow, Workflows & Reporting
+
+Milestone 3 adds enterprise-grade analytics, model tracking, automated pipelines, and reporting:
+- **FastAPI Analytics Services (`app/routes/revenue_routes.py`):** `/analytics/revenue`, `/analytics/revenue/monthly`, `/analytics/revenue/growth`, `/analytics/forecast`, `/analytics/customers`, `/analytics/customer-segments`, `/analytics/recommendations/{customer_id}`, and `/analytics/vendor-performance` (vectorized & TTL-cached with P95 latency **186–222 ms**).
+- **MLflow Model Registry (`app/services/mlflow_service.py`):** Tracks parameters, metrics, and `PRODUCTION` versions for Forecasting, Segmentation, and Recommendation models in `mlflow_data/`.
+- **Automated Workflow Scheduler (`app/services/workflow_service.py`):** Executes daily inventory/revenue syncs and ML model updates with PostgreSQL audit logging (**100% success rate**, 28/28 runs).
+- **Business Intelligence & Reporting (`dashboard/bi_dashboard_ui.py`, `dashboard/reports_ui.py`):** 7-tab executive BI hub, 10-sheet OpenPyXL Excel export (`/analytics/reports/excel`), and ReportLab PDF executive summary (`/analytics/reports/pdf`) with strict vendor isolation.
+- **Data Consistency Validation (`app/services/validation_service.py`):** Automated cross-system audit comparing PostgreSQL ground truth against dashboard outputs (**100% consistency**, 6/6 metrics).
+- **Profile & Address Management (`app/routes/profile_routes.py`):** Full Vendor & Customer profile editing, avatar support, and multi-address delivery management (`/api/vendor/profile`, `/api/customer/profile`, `/api/addresses`).
+
+---
+
+## Milestone 4 – Optimization, Testing & Finalization
+
+Milestone 4 packages ShopSense for production scale, 100k-row vectorized analytics, and containerized deployment:
+- **100k Synthetic Dataset (`data/generate_large_dataset.py`):** Generates 100,000 transactions into `data/transactions_100k.csv`.
+- **Vectorized Analytics (`backend/analytics/data_loader.py`):** Fast `pd.read_csv(..., low_memory=False)` loader and vectorized `revenue_kpi(df)`, `avg_sales(df)`, and `top_vendor(df)` executing in **0.0196s** (`< 1.0s`).
+- **Modular FastAPI Backend (`backend/api/main.py`):** Exposes `/executive`, `/system-status`, `/sales`, `/forecast`, and `/recommendations/{product_id}`.
+- **Executive & BI Dashboards (`dashboard/executive_dashboard.py`, `dashboard/business_intelligence.py`):** Streamlit + Plotly Express dashboards over the 100k dataset.
+- **Validation, Monitoring & Logging (`backend/analytics/validation.py`, `backend/monitoring/`):**
+  - `validate(actual, pred)` using `sklearn.metrics.mean_absolute_error` (`MAE = 218.57`), `monitor(mae)` drift check (`"Model Healthy"` when `MAE <= 300`), and `logs/system.log` via `backend/monitoring/logger.py`.
+  - `python backend/analytics/validation.py` — Verifies 100,000 rows, zero nulls, KPI latency `< 1.0s` (`0.0045s`), 30-step forecast shape, non-empty recommendations, and model health.
+- **Admin Portal & Testing:**
+  - `dashboard/admin_portal.py` — Prints and renders the `SHOPSENSE ADMIN PORTAL` production status console.
+  - `pytest backend/tests/ -p no:locust -v` — Integration, forecast, and recommendation tests (**4/4 passed**).
+  - `locustfile.py` — Load testing against `/executive` and `/system-status`.
+- **Documentation & Packaging:** `docs/UAT_REPORT.md` (30 participants, **89% overall**, **PASSED**), `docs/API_DOCUMENTATION.md`, `docs/ARCHITECTURE.md`, `docs/DEPLOYMENT_GUIDE.md`, `docs/MODEL_DOCUMENTATION.md`, `docs/OPERATIONS_MANUAL.md`, `docs/EVALUATION_SUMMARY.md`, `docker/Dockerfile`, and `deployment/docker-compose.yml` (`shopsense` service, `restart: always`).
+
+---
+
 ## Author
 
 **GAJULA ASHOK**  
